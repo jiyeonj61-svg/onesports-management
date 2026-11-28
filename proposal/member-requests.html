@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="e편한세상 인덕원 더퍼스트 커뮤니티센터 운영 제안서 · 입주민 건의 접수와 센터 답변 예시" />
+  <meta property="og:title" content="입주민 건의·요청 | e편한세상 인덕원 더퍼스트" />
+  <meta property="og:description" content="1단지와 4단지의 건의 접수부터 센터 조치까지 확인하는 제안서 예시 화면" />
+  <title>입주민 건의·요청 | e편한세상 인덕원 더퍼스트</title>
+  <link rel="icon" type="image/png" href="/icons/favicon.png" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/member-service.css" />
+  <link rel="stylesheet" href="/assets/proposal-member-requests.css" />
+  <script src="/assets/proposal-member-requests.js" defer></script>
+</head>
+<body class="member-page proposal-page">
+  <a class="member-skip" href="#main">본문으로 바로가기</a>
+  <header class="member-header">
+    <div class="member-container member-header-inner">
+      <div class="brand"><img class="brand-logo" src="/assets/onesports-logo.png" width="386" height="122" alt="원스포츠" /><span class="member-brand-label">회원서비스</span></div>
+      <span class="proposal-label">제안서 시연</span>
+    </div>
+  </header>
+  <main id="main" class="member-container member-main" tabindex="-1">
+    <header class="member-hero">
+      <span class="member-eyebrow">e편한세상 인덕원 더퍼스트</span>
+      <h1>건의·요청하기</h1>
+      <p>커뮤니티센터에 건의를 접수하고, 센터가 어떻게 조치했는지 확인해 보세요.</p>
+    </header>
+
+    <div id="demoControls" hidden>
+      <div class="complex-bar" role="group" aria-label="단지 선택">
+        <span class="complex-label">단지 선택</span>
+        <button type="button" data-complex="1" aria-pressed="true">1단지</button>
+        <button type="button" data-complex="4" aria-pressed="false">4단지</button>
+      </div>
+      <div class="member-tabs" role="group" aria-label="화면 선택">
+        <button class="active" data-view="form" type="button" aria-pressed="true">요청 작성</button>
+        <button data-view="reply" type="button" aria-pressed="false">센터 답변 보기</button>
+      </div>
+    </div>
+    <div id="examples"></div>
+    <noscript><p class="member-notice">단지별 접수와 답변 예시를 보려면 브라우저의 JavaScript를 켜 주세요.</p></noscript>
+  </main>
+  <footer class="member-container member-footer"><strong>e편한세상 인덕원 더퍼스트 커뮤니티센터</strong><span>원스포츠 위탁운영 제안서 · 심사위원용 예시 화면</span></footer>
+
+  <template id="example">
+    <section data-panel="form">
+      <p class="member-notice">예시 신청자와 건의 내용을 채워 두었습니다. 실제 개인정보를 입력할 필요 없이 접수 과정을 체험할 수 있습니다.</p>
+      <form class="member-form" autocomplete="off">
+        <section class="member-form-section">
+          <h2>1. 신청자 정보</h2>
+          <div class="member-form">
+            <div class="member-two-columns">
+              <label class="member-field">신청자 이름<input value="예시 입주민" readonly /></label>
+              <label class="member-field">휴대폰 번호<input value="010-XXXX-XXXX" readonly /></label>
+            </div>
+            <div class="member-two-columns">
+              <label class="member-field">동<input data-building readonly /></label>
+              <label class="member-field">호수<input value="0000호 (예시)" readonly /></label>
+            </div>
+          </div>
+        </section>
+        <section class="member-form-section">
+          <h2>2. 건의·요청 내용</h2>
+          <div class="member-form">
+            <label class="member-field">분류<select name="category" required>
+              <option>시설 점검</option><option>환경·청결</option><option>운영 건의</option><option>기타</option>
+            </select></label>
+            <label class="member-field">제목<input name="title" required maxlength="150" /></label>
+            <label class="member-field">내용<textarea name="body" required maxlength="10000"></textarea></label>
+            <label class="member-field">관련 시설 또는 위치 (선택)<input name="location" maxlength="120" /></label>
+            <label class="member-field">사진 첨부 (선택)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+              <small>JPG·PNG·WebP, 최대 3장, 장당 8MB. 선택한 사진은 이 화면에서만 미리 봅니다.</small>
+            </label>
+            <p class="member-error" data-photo-error role="alert" hidden></p>
+            <div class="member-upload-preview" data-photos hidden></div>
+          </div>
+        </section>
+        <section class="member-form-section">
+          <h2>3. 개인정보 안내·동의</h2>
+          <div class="member-term">
+            <label class="member-check"><input type="checkbox" required /><span>개인정보 수집·이용 안내를 확인했습니다. (예시)</span></label>
+            <details><summary>내용 보기</summary><p class="member-pre">실제 접수에서는 신청자 확인과 답변 안내에 이름, 동·호수, 연락처를 사용합니다. 이 시연에서 입력한 내용과 사진은 서버로 전송되지 않습니다.</p></details>
+          </div>
+        </section>
+        <button class="member-button member-full" type="submit">예시 요청 접수하기</button>
+      </form>
+    </section>
+    <section data-panel="receipt" hidden>
+      <article class="member-card member-receipt">
+        <div class="member-success-mark" aria-hidden="true">✓</div>
+        <h2 tabindex="-1">예시 요청이 접수되었습니다</h2>
+        <p class="member-muted">화면에서만 확인할 수 있는 시연용 접수내역입니다.</p>
+        <p class="member-meta"><span class="member-badge waiting">접수 완료</span><span data-receipt-number></span></p>
+        <h3 data-subject></h3>
+        <p class="member-pre" data-body></p>
+        <p class="member-muted" data-location></p>
+        <div class="member-reply"><strong>처리 상태</strong><p>담당자 확인 대기</p></div>
+      </article>
+      <button type="button" class="member-secondary member-full" data-open-reply>조치가 끝난 예시 보기</button>
+    </section>
+    <section data-panel="reply" hidden>
+      <article class="member-card case-card">
+        <div class="case-meta"><span class="member-badge">조치 완료</span><span data-case-id></span></div>
+        <h2 data-case-title></h2>
+        <p class="member-muted" data-case-location></p>
+        <p class="member-pre" data-case-body></p>
+        <div class="member-reply"><h3>센터 답변</h3><p data-case-reply></p></div>
+        <h3 class="history-heading">처리 이력</h3>
+        <ol class="case-history" aria-label="2026년 11월 25일 처리 이력"></ol>
+      </article>
+    </section>
+  </template>
+</body>
+</html>

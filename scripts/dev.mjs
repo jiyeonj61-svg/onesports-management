@@ -13,6 +13,7 @@ http.createServer(async(req,res)=>{
     }
     let relative=url.pathname==='/'?'index.html':url.pathname==='/admin'?'admin.html':/^\/members(?:\/|$)/.test(url.pathname)?'members.html':decodeURIComponent(url.pathname).slice(1);
     if(relative.startsWith('.')||relative.split('/').some(p=>p.startsWith('.'))||/^(supabase|tests|work|node_modules|docs|scripts)\//.test(relative))throw new Error('forbidden');
+    if (relative === 'proposal/member-requests') relative += '.html';
     const file=path.resolve(root,relative);
     if(!file.startsWith(root+path.sep))throw new Error('forbidden');
     const body=await fs.readFile(file);

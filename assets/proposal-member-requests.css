@@ -1,0 +1,43 @@
+.proposal-page { padding-bottom: env(safe-area-inset-bottom); }
+.proposal-page .member-main { padding-bottom: 16px; }
+.proposal-page .member-hero { padding: 12px 0 26px; }
+.proposal-page .member-hero h1 { margin-top: 6px; }
+.proposal-label {
+  color: var(--brand-dark);
+  padding: 5px 11px;
+  background: var(--brand-soft);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.complex-bar { display: flex; align-items: center; gap: 6px; }
+.complex-label { margin-right: 6px; font-size: 14px; font-weight: 700; }
+.complex-bar button {
+  padding: 8px 16px;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 700;
+}
+.complex-bar button[aria-pressed="true"] { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.proposal-page .member-tabs { margin: 18px 0; }
+.proposal-page .member-form-section { margin: 0; }
+.proposal-page input[readonly] { background: var(--surface-soft); color: #57656c; }
+.proposal-page .member-reply p { margin: 5px 0 0; }
+.proposal-page h2[tabindex] { scroll-margin-top: 24px; }
+.case-card .case-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
+.case-card h2 { margin-bottom: 5px; word-break: keep-all; }
+.case-card .history-heading { margin-top: 24px; }
+.case-history { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.case-history li { display: grid; grid-template-columns: 136px 1fr; gap: 8px; align-items: baseline; }
+.case-history time { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.case-history strong { font-size: 14px; }
+.proposal-page .member-footer { border-top: 1px solid var(--line); margin-top: 8px; }
+@media (max-width: 370px) {
+  .proposal-page .member-brand-label { display: none; }
+  .proposal-page .member-two-columns { grid-template-columns: 1fr; }
+  .case-history li { grid-template-columns: 116px 1fr; }
+}
