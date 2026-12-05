@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="위례더힐55 커뮤니티센터 운영 제안서 · 입주민 건의 접수와 센터 답변 예시" />
+  <meta property="og:title" content="온라인 민원 접수 시연 | 위례더힐55" />
+  <meta property="og:description" content="시설별 민원 접수와 커뮤니티센터의 당일 조치 사례" />
+  <title>온라인 민원 접수 시연 | 위례더힐55</title>
+  <link rel="icon" type="image/png" href="/icons/favicon.png" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/member-service.css" />
+  <link rel="stylesheet" href="/assets/proposal-member-requests.css" />
+  <script type="module" src="/assets/wirye-thehill55-request-examples.js"></script>
+</head>
+<body class="member-page proposal-page">
+  <a class="member-skip" href="#main">본문으로 바로가기</a>
+  <header class="member-header">
+    <div class="member-container member-header-inner">
+      <div class="brand"><img class="brand-logo" src="/assets/onesports-logo.png" width="386" height="122" alt="원스포츠" /><span class="member-brand-label">회원서비스</span></div>
+      <span class="proposal-label">제안서 시연</span>
+    </div>
+  </header>
+  <main id="main" class="member-container member-main" tabindex="-1">
+    <header class="member-hero">
+      <span class="member-eyebrow">위례더힐55</span>
+      <h1>온라인 민원 접수 시연</h1>
+      <p>시설을 골라 민원을 접수해 보세요. 센터 답변에서 접수부터 조치 완료까지의 기록을 볼 수 있습니다.</p>
+    </header>
+
+    <div id="demoControls" hidden>
+      <label class="member-field">운영공간 선택<select data-example-select></select></label>
+      <div class="member-tabs" role="group" aria-label="화면 선택">
+        <button class="active" data-view="form" type="button" aria-pressed="true">요청 작성</button>
+        <button data-view="reply" type="button" aria-pressed="false">센터 답변 보기</button>
+      </div>
+    </div>
+    <div id="examples"></div>
+    <noscript><p class="member-notice">시설별 민원 접수와 센터 답변을 보려면 브라우저의 JavaScript를 켜 주세요.</p></noscript>
+  </main>
+  <footer class="member-container member-footer"><strong>위례더힐55 커뮤니티센터</strong><span>원스포츠 위탁운영 제안서 · 심사위원용 예시 화면</span></footer>
+
+  <template id="example"></template>
+</body>
+</html>
