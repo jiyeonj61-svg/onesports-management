@@ -404,10 +404,11 @@ function renderCalendar(inspections, month) {
       if (!unavailable && rows.length) recordedDays += 1;
       const availabilityClass = beforeStart ? 'before-start' : future ? 'future' : '';
       const progressText = beforeStart ? '운영 전' : future ? '예정' : rows.length ? `${rows.length}/${total}건 · ${percent}%` : '기록 없음';
+      const compactText = rows.length ? `${percent}%` : unavailable ? progressText : '미입력';
       cells.push(`
-        <button class="calendar-day ${type} ${date === maximum ? 'today' : ''} ${availabilityClass}" type="button" ${unavailable ? 'disabled aria-disabled="true"' : `data-calendar-date="${date}"`}>
+        <button aria-label="${day}일, ${progressText}" class="calendar-day ${type} ${date === maximum ? 'today' : ''} ${availabilityClass}" type="button" ${unavailable ? 'disabled aria-disabled="true"' : `data-calendar-date="${date}"`}>
           <span class="day-number">${day}</span>
-          <span class="day-progress"><span>${progressText}</span><span class="mini-progress"><i style="width:${percent}%"></i></span></span>
+          <span class="day-progress"><span class="day-full">${progressText}</span><span class="day-compact">${compactText}</span><span class="mini-progress"><i style="width:${percent}%"></i></span></span>
         </button>
       `);
     }

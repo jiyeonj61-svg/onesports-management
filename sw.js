@@ -1,15 +1,15 @@
-const CACHE_NAME = 'onesports-management-v12-20261104';
+const CACHE_NAME = 'onesports-management-v13-20261217';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/assets/styles.css',
   '/assets/common.js',
   '/assets/viewer.js',
-  '/assets/onesports-logo.png',
+  '/assets/brand/wordmark.webp',
+  '/assets/fonts/fonts.css',
   '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/favicon.png'
+  '/assets/brand/icon-192.png',
+  '/assets/brand/icon.png'
 ];
 
 self.addEventListener('install', (event) => {

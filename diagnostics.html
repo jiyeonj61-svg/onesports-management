@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>원스포츠 연결 진단</title>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css" />
+  <title>더원스포츠 연결 진단</title>
+  <link rel="icon" href="/assets/brand/icon-192.png" />
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#172126;font-family:Arial,'Malgun Gothic',sans-serif}.wrap{width:min(880px,calc(100% - 28px));margin:40px auto}.card{background:#fff;border:1px solid #dce5e8;border-radius:18px;padding:24px;box-shadow:0 12px 34px rgba(31,52,61,.08)}h1{margin:0 0 8px;font-size:28px}p{color:#66767c;line-height:1.65}.row{display:grid;grid-template-columns:200px 110px 1fr;gap:12px;padding:13px 0;border-top:1px solid #e8eef0;align-items:start}.row:first-of-type{margin-top:20px}.label{font-weight:800}.status{font-weight:800}.ok{color:#087a50}.fail{color:#bc2f2f}.wait{color:#986311}code{word-break:break-all;font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}button,a{border:0;border-radius:10px;padding:11px 15px;font-weight:800;text-decoration:none;cursor:pointer}.primary{background:#0f766e;color:white}.soft{background:#eaf3f2;color:#0f766e}@media(max-width:640px){.row{grid-template-columns:1fr}.wrap{margin:18px auto}.card{padding:18px}}
+    *{box-sizing:border-box}body{margin:0;background:#131416;color:#f5f1ea;font-family:'Pretendard Variable','Malgun Gothic',sans-serif}.wrap{width:min(880px,calc(100% - 28px));margin:40px auto}.card{background:#1c1d20;border:1px solid #3a3a3b;border-radius:18px;padding:24px;box-shadow:0 12px 34px rgba(31,52,61,.08)}h1{margin:0 0 8px;font-size:28px}p{color:#bcbab4;line-height:1.65}.row{display:grid;grid-template-columns:200px 110px 1fr;gap:12px;padding:13px 0;border-top:1px solid #3a3a3b;align-items:start}.row:first-of-type{margin-top:20px}.label{font-weight:800}.status{font-weight:800}.ok{color:#89cead}.fail{color:#fb999b}.wait{color:#d5bc96}code{word-break:break-all;font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}button,a{border:0;border-radius:10px;padding:11px 15px;font-weight:800;text-decoration:none;cursor:pointer}.primary{background:#d5bc96;color:#131416}.soft{background:#2c2d30;color:#f5f1ea}@media(max-width:640px){.row{grid-template-columns:1fr}.wrap{margin:18px auto}.card{padding:18px}}
   </style>
 </head>
 <body>
   <main class="wrap">
     <section class="card">
-      <h1>원스포츠 앱 연결 진단</h1>
+      <img src="/assets/brand/wordmark.webp" width="90" alt="더원스포츠" /><h1>더원스포츠 앱 연결 진단</h1>
       <p>배포 파일, Vercel 환경변수, Supabase REST 연결 상태를 순서대로 확인합니다.</p>
       <div id="results"></div>
       <div class="actions">

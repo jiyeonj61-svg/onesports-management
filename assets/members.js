@@ -112,7 +112,7 @@ function renderHome() {
   const s = settings();
   const posts = rows(state.home.posts);
   const menus = [['renew', '빠른 연장', '/members/renew', s.menu_renew], ['requests', '건의·요청하기', '/members/requests', s.menu_requests], ['my', '접수 조회', '/members/my', s.menu_my], ['board', '공지·조치사항', '/members#memberBoard', s.menu_board]];
-  content.innerHTML = `<section class="member-hero"><p class="member-eyebrow">${text(s.center_name || 'ONE SPORTS FITNESS')}</p><h1>${text(s.main_title || '회원분들께 보고드립니다.')}</h1><p>${text(s.subtitle || '회원님의 의견과 센터의 운영 소식을 전합니다.')}</p></section><nav class="member-menu-grid" aria-label="바로가기">${menus.filter(v => v[3] !== false).map(([id, label, href]) => `<a class="member-menu" href="${href}" data-member-route>${icon(id)}<span>${label} <span aria-hidden="true">›</span></span></a>`).join('')}</nav>${s.intro ? notice(s.intro) : ''}${s.menu_board === false ? '' : `<section id="memberBoard">${posts.filter(v => v.pinned).length ? `<section class="member-section"><h2>상단 고정 공지</h2>${posts.filter(v => v.pinned).map(postCard).join('')}</section>` : ''}${rows(state.home.categories).map(cat => `<section class="member-section"><div class="member-section-heading"><h2>${text(cat.name === '조치사항' ? '최근 조치사항' : cat.name)}</h2></div>${posts.filter(v => v.category_id === cat.id && !v.pinned).map(postCard).join('') || empty('등록된 소식이 없습니다.')}</section>`).join('') || empty('게시된 소식이 없습니다. 새로운 센터 소식을 이곳에서 확인해 주세요.')}</section>`}`;
+  content.innerHTML = `<section class="member-hero"><p class="member-eyebrow">MEMBER SERVICE</p><h1>${text(s.main_title || '회원분들께 보고드립니다.')}</h1><p>${text(s.subtitle || '회원님의 의견과 센터의 운영 소식을 전합니다.')}</p></section><nav class="member-menu-grid" aria-label="바로가기">${menus.filter(v => v[3] !== false).map(([id, label, href]) => `<a class="member-menu" href="${href}" data-member-route>${icon(id)}<span>${label} <span aria-hidden="true">›</span></span></a>`).join('')}</nav>${s.intro ? notice(s.intro) : ''}${s.menu_board === false ? '' : `<section id="memberBoard">${posts.filter(v => v.pinned).length ? `<section class="member-section"><h2>상단 고정 공지</h2>${posts.filter(v => v.pinned).map(postCard).join('')}</section>` : ''}${rows(state.home.categories).map(cat => `<section class="member-section"><div class="member-section-heading"><h2>${text(cat.name === '조치사항' ? '최근 조치사항' : cat.name)}</h2></div>${posts.filter(v => v.category_id === cat.id && !v.pinned).map(postCard).join('') || empty('등록된 소식이 없습니다.')}</section>`).join('') || empty('게시된 소식이 없습니다. 새로운 센터 소식을 이곳에서 확인해 주세요.')}</section>`}`;
 }
 function customFields(form) {
   return rows(form?.fields).map(f => {
@@ -263,7 +263,7 @@ function renderMy() {
   loadGuestPhotos();
 }
 function receiptText() {
-  return `원스포츠 비공개 접수 확인서\n접수번호: ${state.receipt?.receipt_no || state.receiptNumber}\n확인키: ${state.receiptKey}\n조회 주소: ${location.origin}/members/my\n\n확인키를 아는 사람은 접수내용을 조회할 수 있습니다. 다른 사람에게 공유하지 마세요.\n접수 완료는 결제 또는 이용권 반영 완료를 뜻하지 않습니다.\n`;
+  return `더원스포츠 비공개 접수 확인서\n접수번호: ${state.receipt?.receipt_no || state.receiptNumber}\n확인키: ${state.receiptKey}\n조회 주소: ${location.origin}/members/my\n\n확인키를 아는 사람은 접수내용을 조회할 수 있습니다. 다른 사람에게 공유하지 마세요.\n접수 완료는 결제 또는 이용권 반영 완료를 뜻하지 않습니다.\n`;
 }
 function revokePhotos() {
   state.objectURLs.forEach(url => URL.revokeObjectURL(url));
@@ -468,7 +468,7 @@ document.addEventListener('click',async event => {
   }
   if (target.hasAttribute('data-download-receipt')) {
     const url = URL.createObjectURL(new Blob([receiptText()],{type:'text/plain;charset=utf-8'}));
-    const link = document.createElement('a'); link.href = url; link.download = `원스포츠-접수확인-${state.receiptNumber.replace(/[^a-z0-9-]/gi,'')}.txt`;
+    const link = document.createElement('a'); link.href = url; link.download = `더원스포츠-접수확인-${state.receiptNumber.replace(/[^a-z0-9-]/gi,'')}.txt`;
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url),1000);
     state.receiptSaved = true; toast('확인서 저장을 요청했습니다. 파일을 안전하게 보관해 주세요.');
