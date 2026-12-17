@@ -2,11 +2,11 @@ import { next } from '@vercel/functions';
 import entry from './lib/integration-entry.cjs';
 
 export function adminEntryResponse(request, env) {
-  const path = new URL(request.url).pathname;
+  const { pathname: path, host } = new URL(request.url);
   if (!/^\/admin(?:\.html)?(?:\/|$)/.test(path)) return null;
   const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
   try {
-    const destination = entry.staffLoginTarget(env);
+    const destination = entry.staffLoginTarget(env, host);
     if (!destination) return null;
     // Discard any old login POST body and query data instead of forwarding it.
     return new Response(null, { status: 303, headers: { ...headers, Location: destination } });

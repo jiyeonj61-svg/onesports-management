@@ -1,3 +1,5 @@
+const { hqOrigin } = require('../lib/integration-entry.cjs');
+
 module.exports = function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.status(200).json({
@@ -9,7 +11,7 @@ module.exports = function handler(req, res) {
     integration: {
       enabled: process.env.LEGACY_INTEGRATION_ENABLED === 'true',
       siteId: process.env.LEGACY_SITE_ID || '',
-      hqOrigin: process.env.INTEGRATION_HQ_ORIGIN || '',
+      hqOrigin: hqOrigin(process.env, req.headers?.host),
     },
   });
 };

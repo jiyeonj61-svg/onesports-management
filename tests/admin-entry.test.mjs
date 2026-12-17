@@ -8,6 +8,29 @@ const env={LEGACY_INTEGRATION_ENABLED:'true',INTEGRATION_HQ_ORIGIN:'https://inte
 const config={integration:{enabled:true,siteId:'10000000-0000-4000-8000-000000000001',hqOrigin:env.INTEGRATION_HQ_ORIGIN}};
 const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
 
+test('both production aliases switch the configured legacy staff login',()=>{
+ const oldHq='https://onesports-bid-manager.vercel.app';
+ const community='community.the-onesportsmanagement.com';
+ const production={...env,VERCEL_ENV:'production',INTEGRATION_HQ_ORIGIN:oldHq};
+ for (const [host,environment,expected] of [
+  [community,production,'https://the-onesportsmanagement.com'],
+  [community,{...production,VERCEL_ENV:'preview'},oldHq],
+  [community,{...production,INTEGRATION_HQ_ORIGIN:env.INTEGRATION_HQ_ORIGIN},env.INTEGRATION_HQ_ORIGIN],
+  ['localhost',production,oldHq],
+  ['onesports-management.vercel.app',production,'https://the-onesportsmanagement.com'],
+  ['onesports-management.vercel.app',{...production,VERCEL_ENV:'preview'},oldHq],
+  [community+'.example.org',production,oldHq],
+ ]) {
+  const req=new Request('https://'+host+'/admin?next=https://example.org',{method:'POST',headers:{'x-forwarded-host':community},body:'test'});
+  const result=adminEntryResponse(req,environment);
+  assert.equal(result.status,303);
+  assert.equal(result.headers.get('location'),expected+'/staff/login');
+ }
+ const req=new Request('https://'+community+'/admin');
+ assert.equal(adminEntryResponse(req,{...production,INTEGRATION_HQ_ORIGIN:''}).status,503);
+ assert.equal(adminEntryResponse(req,{...production,LEGACY_INTEGRATION_ENABLED:'false'}),null);
+});
+
 test('legacy administrator URL aliases redirect to the fixed integrated login without request data',()=>{
  for(const url of ['/admin','/admin/','/admin.html','/admin.html/','/admin/old/path','/admin.html/old/path']){
   const result=adminEntryResponse(new Request(`https://management.example.test${url}?next=https://attacker.test&token=do-not-forward`,{method:'POST',body:'password=synthetic'}),env);

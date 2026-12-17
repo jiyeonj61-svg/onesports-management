@@ -30,7 +30,7 @@ test('failed personal request does not fall back to a cached public page',async(
 });
 
 test('common QR decodes to the fixed production member page without personal data',()=>{
-  const url='https://onesports-management.vercel.app/members';
+  const url='https://community.the-onesportsmanagement.com/members';
   const qr=qrcode(0,'M');qr.addData(url);qr.make();
   const modules=qr.getModuleCount(),scale=7,quiet=4,width=(modules+quiet*2)*scale;
   const pixels=new Uint8ClampedArray(width*width*4).fill(255);

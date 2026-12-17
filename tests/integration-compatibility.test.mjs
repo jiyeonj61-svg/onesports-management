@@ -19,6 +19,22 @@ async function invoke(handler,url,{method='GET',headers={},body}={}){
  await handler(request,result);return {...result,json:()=>JSON.parse(result.body.toString())};
 }
 
+test('runtime config keeps a fixed HQ origin for each production alias without trusting forwarded hosts',async()=>{
+ const community='community.the-onesportsmanagement.com', legacy='onesports-management.vercel.app';
+ const oldHq='https://onesports-bid-manager.vercel.app';
+ for(const [mode,host,expected] of [['production',community,'https://the-onesportsmanagement.com'],['production',legacy,'https://the-onesportsmanagement.com'],['preview',legacy,oldHq],['preview',community,oldHq],['development','localhost',oldHq]]){
+  const handler=await proxy('api/config.js',{VERCEL_ENV:mode,LEGACY_INTEGRATION_ENABLED:'true',LEGACY_SITE_ID:SITE,INTEGRATION_HQ_ORIGIN:oldHq});
+  let settings;
+  handler({headers:{host,'x-forwarded-host':community}},{
+    setHeader(key,value){if(key==='Cache-Control')assert.match(value,/no-store/);},
+    status(code){assert.equal(code,200);return this;},
+    json(body){settings=integrationSettings(body.integration);}
+  });
+  assert.equal(settings.staffUrl,expected+'/staff/login');
+  assert.equal(settings.hqUrl,expected+'/hq/sites/'+SITE);
+ }
+});
+
 test('legacy integration requires explicit safe site and HQ configuration',()=>{
  assert.equal(createPublicIntegrationAdapter({enabled:false}),null);
  assert.throws(()=>integrationSettings({...config,siteId:'guess-by-site-name'}));

@@ -8,8 +8,9 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../assets/member-admin.js', import.meta.url), 'utf8')
   .replace(/^import[^\n]+\n/, '')
   .replace(/^export /gm, '');
-function harness() {
+function harness(origin='https://onesports-management.vercel.app') {
   const context = vm.createContext({
+    location: { origin },
     escapeHtml: value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'),
     todayKst: () => '2026-10-01',
     service: () => { throw new Error('Network access is forbidden in unit tests'); },
@@ -19,6 +20,14 @@ function harness() {
   return context.functions;
 }
 const plain = value => JSON.parse(JSON.stringify(value));
+
+test('only the two live origins generate shared member QR codes on the community domain', () => {
+  const community = 'https://community.the-onesportsmanagement.com';
+  assert.equal(harness(community).memberUrl(), community + '/members');
+  assert.equal(harness('https://onesports-management.vercel.app').memberUrl(), community + '/members');
+  assert.equal(harness('http://localhost:4173').memberUrl(), 'https://onesports-management.vercel.app/members');
+  assert.equal(harness(community + '.example.org').memberUrl(), 'https://onesports-management.vercel.app/members');
+});
 
 test('CSV preview preserves BOM headers, quoted names, embedded newlines and leading zeroes', () => {
   const { parseCsv } = harness();
@@ -97,7 +106,7 @@ test('admin fields escape text and the shared member QR contains no personal inf
   const { field, statusGrid, memberUrl } = harness();
   assert.match(field('title', '제목', '<script>"'), /&lt;script&gt;&quot;/);
   assert.match(statusGrid({ payment_status: 'awaiting', payment_method: 'transfer' }), /계좌이체 대기/);
-  assert.equal(memberUrl(), 'https://onesports-management.vercel.app/members');
+  assert.equal(memberUrl(), 'https://community.the-onesportsmanagement.com/members');
   assert.equal(new URL(memberUrl()).search, '');
   assert.equal(new URL(memberUrl()).hash, '');
 });

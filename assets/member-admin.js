@@ -466,7 +466,11 @@ function editForm(current,program='fitness_golf') {
   $('[data-add-field]',node).addEventListener('click',()=>{read();if(fields.length>=20){alertIn(node,'추가 항목은 최대 20개입니다.');return;}fields.push({key:'extra_',label:'',type:'text',required:false,help:'',options:[]});draw();});
   $('[data-form-fields]',node).addEventListener('click',(event)=>{const b=event.target.closest('button');if(!b)return;read();if(b.dataset.fieldRemove!==undefined)fields.splice(Number(b.dataset.fieldRemove),1);if(b.dataset.fieldUp!==undefined){const i=Number(b.dataset.fieldUp);[fields[i-1],fields[i]]=[fields[i],fields[i-1]];}if(b.dataset.fieldDown!==undefined){const i=Number(b.dataset.fieldDown);[fields[i+1],fields[i]]=[fields[i],fields[i+1]];}draw();}); draw();
 }
-function memberUrl() { return 'https://onesports-management.vercel.app/members'; }
+function memberUrl() {
+  return ['https://community.the-onesportsmanagement.com', 'https://onesports-management.vercel.app'].includes(globalThis.location?.origin)
+    ? 'https://community.the-onesportsmanagement.com/members'
+    : 'https://onesports-management.vercel.app/members';
+}
 let qrSvg='';
 async function renderQr(root) {
   const url=memberUrl(); const {default:qrcode}=await import('./vendor/qrcode.mjs');const qr=qrcode(0,'M');qr.addData(url);qr.make();qrSvg=qr.createSvgTag({cellSize:6,margin:24,scalable:true});
