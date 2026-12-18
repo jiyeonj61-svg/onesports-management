@@ -36,6 +36,22 @@ test('member public entry has no account or Auth call and keeps the requested bo
   assert.doesNotMatch(readFileSync(new URL('../members.html',import.meta.url),'utf8'),/로그인|memberAccount/);
 });
 
+test('Sangdo home offers the four services in order, while old request URLs remain distinct',()=>{
+  const {api,box,nodes}=harness();
+  api.state.golf=true;
+  api.renderHome();
+  const html=nodes.get('memberContent').innerHTML;
+  assert.deepEqual([...html.matchAll(/class="member-menu" href="([^"]+)"/g)].map(m=>m[1]),
+    ['/members/renew','/members/golf','/members/my','/members#memberBoard']);
+  assert.match(html,/빠른 연장.*스크린골프장 예약.*접수 조회.*공지사항/);
+  assert.doesNotMatch(html,/건의·요청|\/members\/requests/);
+  for(const [path,value] of [['/members/golf','golf'],['/members/golf/my/','golfMy'],['/members/my','my'],['/members/requests','requests']]){
+    box.location.pathname=path;assert.equal(api.route(),value);
+  }
+  api.state.golf=false;api.renderHome();
+  assert.doesNotMatch(nodes.get('memberContent').innerHTML,/\/members\/golf/);
+});
+
 test('disabled collection displays useful guest forms without accepting personal entry',()=>{
   const {api,home,nodes}=harness();home.settings.applications_enabled=false;home.settings.requests_enabled=false;
   for(const [render,kind] of [[()=>api.renderApplication('fitness_golf'),'application'],[()=>api.renderApplication('gx'),'application'],[api.renderRequests,'request']]){

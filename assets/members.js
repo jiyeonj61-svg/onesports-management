@@ -1,7 +1,9 @@
 import { service, guestService, encodeGuestPhoto, photoUrl, escapeHtml as e, todayKst } from './member-client.js';
 import { APPLICATION_DOCUMENTS } from './application-documents.js';
+import { getSchedule, showGolf } from './member-golf.js?v=20261218-1';
 
 const content = document.getElementById('memberContent');
+let golfView;
 const state = { home: null, busy: false, epoch: 0, photoEpoch: 0, receipt: null, receiptKey: '', receiptNumber: '', receiptSaved: true, objectURLs: new Set(), submittingPath: '' };
 const money = value => `${Number(value || 0).toLocaleString('ko-KR')}원`;
 const rows = value => Array.isArray(value) ? value : [];
@@ -9,7 +11,7 @@ const text = value => e(value == null ? '' : String(value));
 const date = value => value ? text(String(value).slice(0, 10).replaceAll('-', '.')) : '미정';
 const when = value => value ? text(new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value))) : '미정';
 const settings = () => state.home?.settings || {};
-const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({ home: '<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>', renew: '<path d="M20 7a9 9 0 1 0 1 8"/><path d="M20 2v6h-6"/><path d="M12 8v8m-4-4h8"/>', requests: '<path d="M20 15a3 3 0 0 1-3 3H8l-5 4V5a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3Z"/><path d="M7 8h9M7 12h6"/>', my: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v4H9ZM9 11h6M9 15h6"/>', board: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>' })[name] || ''}</svg>`;
+const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({ golf: '<path d="M10 17V3l10 4-10 4M6 14a7.5 3.5 0 1 0 8 0"/><circle cx="17.5" cy="12" r="1.5"/>', renew: '<path d="M20 7a9 9 0 1 0 1 8"/><path d="M20 2v6h-6"/><path d="M12 8v8m-4-4h8"/>', my: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v4H9ZM9 11h6M9 15h6"/>', board: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>' })[name] || ''}</svg>`;
 const pageHeading = (title, subtitle = '') => `<a class="member-back" href="/members" data-member-route>‹ 회원 홈</a><h1>${text(title)}</h1>${subtitle ? `<p class="member-muted">${text(subtitle)}</p>` : ''}`;
 const notice = (value, type = '') => `<div class="member-notice ${type}">${text(value)}</div>`;
 const empty = value => `<div class="member-empty">${text(value)}</div>`;
@@ -24,6 +26,8 @@ const badge = (value, fallback = '') => `<span class="member-badge ${['completed
 
 function route() {
   const path = location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
+  if (path === '/members/golf/my') return 'golfMy';
+  if (path === '/members/golf') return 'golf';
   if (path.endsWith('/renew/fitness-golf')) return 'fitness_golf';
   if (path.endsWith('/renew/gx')) return 'gx';
   return path.endsWith('/renew') ? 'renew' : path.endsWith('/requests') ? 'requests' : path.endsWith('/my') ? 'my' : 'home';
@@ -69,18 +73,32 @@ function fail(form, error) {
 function connection() {
   const box = document.getElementById('memberConnection');
   box.hidden = navigator.onLine;
-  box.textContent = '인터넷 연결이 끊겼습니다. 다시 연결한 후 신청해 주세요. 입력 내용은 접수되지 않았습니다.';
+  box.textContent = golfView ? '인터넷 연결이 끊겼습니다. 다시 연결한 후 예약 상태를 확인해 주세요.'
+    : '인터넷 연결이 끊겼습니다. 다시 연결한 후 신청해 주세요. 입력 내용은 접수되지 않았습니다.';
   document.querySelectorAll('[data-requires-network]').forEach(el => {
     const form = el.closest('form');
     const consentMissing = el.hasAttribute('data-requires-consents') && !hasApplicationConsents([...form.querySelectorAll('input[name="consents"]')].filter(input => input.checked).map(input => input.value), applicationProgram(form));
     el.disabled = !navigator.onLine || state.busy || el.dataset.unavailable === 'true' || consentMissing;
   });
 }
+function serviceLinks() {
+  const s = settings();
+  return [
+    ['renew', '빠른 연장', '/members/renew', s.menu_renew],
+    ['golf', '스크린골프장 예약', '/members/golf', Boolean(state.golf)],
+    ['my', '접수 조회', '/members/my', s.menu_my],
+    ['board', '공지사항', '/members#memberBoard', s.menu_board],
+  ].filter(entry => entry[3] !== false);
+}
 function navigation() {
   const s = settings();
-  const active = applicationProgram() ? 'renew' : route();
-  const entries = [['home', '홈', '/members', true], ['renew', '빠른 연장', '/members/renew', s.menu_renew !== false], ['requests', '건의·요청', '/members/requests', s.menu_requests !== false], ['my', '접수 조회', '/members/my', s.menu_my !== false]];
-  document.getElementById('memberNav').innerHTML = entries.filter(v => v[3]).map(([id, label, href]) => `<a href="${href}" data-member-route class="${active === id ? 'active' : ''}" ${active === id ? 'aria-current="page"' : ''}>${icon(id)}<span>${label}</span></a>`).join('');
+  const active = applicationProgram() ? 'renew' : location.hash === '#memberBoard' ? 'board' : route();
+  const shortcut = document.getElementById('memberShortcut');
+  if (shortcut) {
+    shortcut.href = state.golf ? '/members/golf/my' : '/members/my';
+    shortcut.textContent = state.golf ? '내 예약' : '접수 조회';
+  }
+  document.getElementById('memberNav').innerHTML = serviceLinks().map(([id, label, href]) => `<a href="${href}" data-member-route class="${active === id ? 'active' : ''}" ${active === id ? 'aria-current="page"' : ''}>${icon(id)}<span>${label}</span></a>`).join('');
   document.getElementById('memberCenterName').textContent = s.center_name || '힐스테이트 상도 센트럴파크 1단지';
   document.getElementById('memberContact').textContent = s.contact ? `문의 ${s.contact}` : '';
 }
@@ -111,8 +129,8 @@ function postCard(post) {
 function renderHome() {
   const s = settings();
   const posts = rows(state.home.posts);
-  const menus = [['renew', '빠른 연장', '/members/renew', s.menu_renew], ['requests', '건의·요청하기', '/members/requests', s.menu_requests], ['my', '접수 조회', '/members/my', s.menu_my], ['board', '공지·조치사항', '/members#memberBoard', s.menu_board]];
-  content.innerHTML = `<section class="member-hero"><p class="member-eyebrow">MEMBER SERVICE</p><h1>${text(s.main_title || '회원분들께 보고드립니다.')}</h1><p>${text(s.subtitle || '회원님의 의견과 센터의 운영 소식을 전합니다.')}</p></section><nav class="member-menu-grid" aria-label="바로가기">${menus.filter(v => v[3] !== false).map(([id, label, href]) => `<a class="member-menu" href="${href}" data-member-route>${icon(id)}<span>${label} <span aria-hidden="true">›</span></span></a>`).join('')}</nav>${s.intro ? notice(s.intro) : ''}${s.menu_board === false ? '' : `<section id="memberBoard">${posts.filter(v => v.pinned).length ? `<section class="member-section"><h2>상단 고정 공지</h2>${posts.filter(v => v.pinned).map(postCard).join('')}</section>` : ''}${rows(state.home.categories).map(cat => `<section class="member-section"><div class="member-section-heading"><h2>${text(cat.name === '조치사항' ? '최근 조치사항' : cat.name)}</h2></div>${posts.filter(v => v.category_id === cat.id && !v.pinned).map(postCard).join('') || empty('등록된 소식이 없습니다.')}</section>`).join('') || empty('게시된 소식이 없습니다. 새로운 센터 소식을 이곳에서 확인해 주세요.')}</section>`}`;
+  const menus = serviceLinks();
+  content.innerHTML = `<section class="member-hero"><p class="member-eyebrow">MEMBER SERVICE</p><h1>${text(s.main_title || '회원분들께 보고드립니다.')}</h1><p>${text(s.subtitle || '회원 이용 안내와 센터의 운영 소식을 전합니다.')}</p></section><nav class="member-menu-grid" aria-label="바로가기">${menus.map(([id, label, href]) => `<a class="member-menu" href="${href}" data-member-route>${icon(id)}<span>${label} <span aria-hidden="true">›</span></span></a>`).join('')}</nav>${s.intro ? notice(s.intro) : ''}${s.menu_board === false ? '' : `<section id="memberBoard">${posts.filter(v => v.pinned).length ? `<section class="member-section"><h2>상단 고정 공지</h2>${posts.filter(v => v.pinned).map(postCard).join('')}</section>` : ''}${rows(state.home.categories).map(cat => `<section class="member-section"><div class="member-section-heading"><h2>${text(cat.name === '조치사항' ? '최근 조치사항' : cat.name)}</h2></div>${posts.filter(v => v.category_id === cat.id && !v.pinned).map(postCard).join('') || empty('등록된 소식이 없습니다.')}</section>`).join('') || empty('게시된 소식이 없습니다. 새로운 센터 소식을 이곳에서 확인해 주세요.')}</section>`}`;
 }
 function customFields(form) {
   return rows(form?.fields).map(f => {
@@ -301,14 +319,49 @@ function render() {
 }
 async function loadView() {
   const epoch = ++state.epoch;
+  golfView?.dispose();
+  golfView = null;
+  const golf = ['golf', 'golfMy'].includes(route());
+  document.body.classList.toggle('golf-page', golf);
   content.setAttribute('aria-busy','true');
   try {
-    const home = await service('public_home', {});
+    if (golf) {
+      revokePhotos();
+      content.innerHTML = empty('스크린골프장 정보를 확인하고 있습니다.');
+      const schedule = await getSchedule().catch(error => {
+        if (error.status === 404 || route() !== 'golfMy') throw error;
+        // Receipt lookup uses an independent POST and can still work during a calendar outage.
+        return {};
+      });
+      if (epoch !== state.epoch) return;
+      state.golf = true;
+      golfView = showGolf(content, schedule, route() === 'golfMy', toast, busy => {
+        state.busy = busy;
+        state.submittingPath = busy ? location.pathname : '';
+      });
+      content.setAttribute('aria-busy', 'false');
+      connection();
+      return;
+    }
+    const [home, enabled] = await Promise.all([
+      service('public_home', {}),
+      state.golf ?? getSchedule(undefined, 1, 2500).then(() => true, error => error.status !== 404),
+    ]);
     if (epoch !== state.epoch) return;
+    state.golf = enabled;
     state.home = home; render();
   } catch (error) {
     if (epoch !== state.epoch) return;
     revokePhotos(); state.receipt = null;
+    if (golf) {
+      const unavailable = error.status === 404;
+      const message = unavailable ? '이 단지는 스크린골프장 예약을 지원하지 않습니다.'
+        : '예약 시간표를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.';
+      content.innerHTML = `${pageHeading('스크린골프장 예약')}${notice(message, 'warning')}
+        ${unavailable ? '' : '<div class="member-actions"><button class="member-button" type="button" data-refresh>다시 조회</button><a class="member-secondary" href="/members/golf/my" data-member-route>내 예약</a></div>'}`;
+      content.setAttribute('aria-busy', 'false');
+      return;
+    }
     content.innerHTML = `${pageHeading('회원서비스 연결 확인')}${notice(error.message || '인터넷 연결과 센터 서비스 설정을 확인해 주세요.', 'error')}<button class="member-button" type="button" data-refresh>다시 시도</button>`;
     content.setAttribute('aria-busy','false');
   }
@@ -518,7 +571,7 @@ window.addEventListener('popstate',() => {
 window.addEventListener('beforeunload',event => {
   if (state.busy || (!state.receiptSaved && state.receiptKey)) { event.preventDefault(); event.returnValue = ''; }
 });
-window.addEventListener('online',() => { connection(); if (!state.busy) loadView(); });
+window.addEventListener('online',() => { connection(); if (!state.busy && !golfView) loadView(); });
 window.addEventListener('offline',() => {
   connection();
   if (!state.busy && route() === 'my') {
