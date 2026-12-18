@@ -1,5 +1,6 @@
+.member-hero h1, .member-hero > p:last-child { text-wrap: balance; }
 .member-menu-grid .member-menu > span { font-size: clamp(14px, 3.98vw, 16px); }
-.member-bottom-nav a:nth-child(2) { flex: 1.36; }
+.member-bottom-nav a { flex: auto; text-align: center; }
 .member-menu-grid .member-menu { padding-inline: clamp(11px, 3.6vw, 17px); }
 .golf-page .member-header, .golf-page .member-footer, .golf-page .member-bottom-nav { display: none; }
 .golf-page { padding-bottom: var(--safe-bottom); }

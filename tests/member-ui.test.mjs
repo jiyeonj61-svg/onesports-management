@@ -31,9 +31,28 @@ const secret = 'a'.repeat(64);
 
 test('member public entry has no account or Auth call and keeps the requested board title',()=>{
   const {api,nodes}=harness();api.renderHome();
-  assert.match(nodes.get('memberContent').innerHTML,/회원분들께 보고드립니다\./);
+  assert.ok(nodes.get('memberContent').innerHTML.includes('<h1>커뮤니티센터 이용을 더 간편하게.</h1>'));
+  assert.ok(nodes.get('memberContent').innerHTML.includes('회원권 빠른 연장부터 스크린골프장 예약 신청, 공지사항 확인까지 한곳에서 이용하세요.'));
   assert.doesNotMatch(original,/signUp|signIn|auth\.|getClient|localStorage|sessionStorage|renderAuth|activate_invite/);
   assert.doesNotMatch(readFileSync(new URL('../members.html',import.meta.url),'utf8'),/로그인|memberAccount/);
+});
+
+test('notice and special updates stay in order without leaking hidden pinned posts',()=>{
+  const {api,home,nodes}=harness();
+  home.categories=[{name:'조치사항',id:'old'},{name:'특이사항',id:'special'},{name:'공지사항',id:'notice'}];
+  home.posts=[{title:'비공개 글',category_id:'old',pinned:true},{title:'안내 글',category_id:'notice'},
+    {title:'중요 공지',category_id:'notice',pinned:true},{title:'특이사항 예시',category_id:'special'}];
+  api.renderHome();
+  const html=nodes.get('memberContent').innerHTML;
+  assert.deepEqual([...html.matchAll(/<h2>(.*?)<\/h2>/g)].map(m=>m[1]),['공지사항','특이사항']);
+  assert.doesNotMatch(html,/조치사항|비공개 글/);
+  assert.ok(html.indexOf('중요 공지')<html.indexOf('안내 글'));
+  assert.match(html,/특이사항 예시/);
+  home.settings.menu_board=false;
+  home.settings.main_title='운영자 안내';
+  api.renderHome();
+  assert.match(nodes.get('memberContent').innerHTML,/<h1>운영자 안내<\/h1>/);
+  assert.doesNotMatch(nodes.get('memberContent').innerHTML,/id="memberBoard"|중요 공지/);
 });
 
 test('Sangdo home offers the four services in order, while old request URLs remain distinct',()=>{
@@ -43,7 +62,7 @@ test('Sangdo home offers the four services in order, while old request URLs rema
   const html=nodes.get('memberContent').innerHTML;
   assert.deepEqual([...html.matchAll(/class="member-menu" href="([^"]+)"/g)].map(m=>m[1]),
     ['/members/renew','/members/golf','/members/my','/members#memberBoard']);
-  assert.match(html,/빠른 연장.*스크린골프장 예약.*접수 조회.*공지사항/);
+  assert.match(html,/회원권 빠른 재연장.*스크린골프장 예약.*접수 조회.*공지사항/);
   assert.doesNotMatch(html,/건의·요청|\/members\/requests/);
   for(const [path,value] of [['/members/golf','golf'],['/members/golf/my/','golfMy'],['/members/my','my'],['/members/requests','requests']]){
     box.location.pathname=path;assert.equal(api.route(),value);

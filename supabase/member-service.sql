@@ -182,8 +182,8 @@ create index if not exists ms_posts_public on public.ms_posts(status,publish_at)
 
 -- Defaults never overwrite an operator's changes. No fake bank, retention period, or operations.
 insert into public.ms_settings(id,data) values(true,'{
- "center_name":"힐스테이트 상도 센트럴파크 1단지 휘트니스센터","contact":"","main_title":"회원분들께 보고드립니다.",
- "subtitle":"회원님의 의견과 센터의 운영 소식을 전합니다.","intro":"",
+ "center_name":"힐스테이트 상도 센트럴파크 1단지 휘트니스센터","contact":"","main_title":"커뮤니티센터 이용을 더 간편하게.",
+ "subtitle":"회원권 빠른 연장부터 스크린골프장 예약 신청, 공지사항 확인까지 한곳에서 이용하세요.","intro":"",
  "menu_renew":true,"menu_requests":true,"menu_my":true,"menu_board":true,
  "applications_enabled":false,"requests_enabled":false,
  "bank_name":"","bank_account":"","bank_holder":"","transfer_guide":"관리자 확인 후 재등록이 완료됩니다.",
@@ -191,10 +191,12 @@ insert into public.ms_settings(id,data) values(true,'{
  "request_guide":"다른 사람의 개인정보나 얼굴이 포함되지 않도록 확인해 주세요.",
  "privacy_purpose":"","privacy_items":"","privacy_retention":"","signature_enabled":false,"photo_limit":5
 }'::jsonb) on conflict(id) do nothing;
+insert into public.ms_categories(id,kind,name,sort_order,active) values
+ ('11000000-0000-4000-8000-000000000003','board','공지사항',1,true),
+ ('11000000-0000-4000-8000-000000000002','board','특이사항',2,true),
+ ('11000000-0000-4000-8000-000000000001','board','조치사항',3,false)
+ on conflict(id) do nothing;
 insert into public.ms_categories(id,kind,name,sort_order) values
- ('11000000-0000-4000-8000-000000000001','board','조치사항',1),
- ('11000000-0000-4000-8000-000000000002','board','특이사항',2),
- ('11000000-0000-4000-8000-000000000003','board','공지사항',3),
  ('12000000-0000-4000-8000-000000000001','request','이용 불편·민원',1),
  ('12000000-0000-4000-8000-000000000002','request','시설 개선',2),
  ('12000000-0000-4000-8000-000000000003','request','기구 고장',3),

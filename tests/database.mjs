@@ -33,7 +33,9 @@ try{
   await sql.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$5,now()),($2,$6,now()),($3,$7,now()),($4,$8,now())',[A,B,ADMIN,NEW,'a@example.test','b@example.test','admin@example.test','new@example.test']);
   await sql.query("insert into app_admins(user_id,display_name) values($1,'격리 테스트 관리자')",[ADMIN]);
   await check('public defaults are safe and contain no active unreviewed prices or bank account',async()=>{
-    const h=await rpc(null,'public_home');assert.equal(h.settings.main_title,'회원분들께 보고드립니다.');
+    const h=await rpc(null,'public_home');assert.equal(h.settings.main_title,'커뮤니티센터 이용을 더 간편하게.');
+    assert.equal(h.settings.subtitle,'회원권 빠른 연장부터 스크린골프장 예약 신청, 공지사항 확인까지 한곳에서 이용하세요.');
+    assert.deepEqual(h.categories.map(c=>c.name),['공지사항','특이사항']);
     assert.equal(h.products.length,0);assert.equal(h.gx_classes.length,0);assert.equal(h.posts.length,0);assert.equal(h.settings.applications_enabled,false);assert.ok(!('bank_account' in h.settings));
     boardCategory=h.categories[0].id;requestCategory=h.request_categories[0].id;
     await assert.rejects(rpc(A,'admin_list',{entity:'profiles'}));

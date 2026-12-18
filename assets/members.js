@@ -84,7 +84,7 @@ function connection() {
 function serviceLinks() {
   const s = settings();
   return [
-    ['renew', '빠른 연장', '/members/renew', s.menu_renew],
+    ['renew', '회원권 빠른 재연장', '/members/renew', s.menu_renew],
     ['golf', '스크린골프장 예약', '/members/golf', Boolean(state.golf)],
     ['my', '접수 조회', '/members/my', s.menu_my],
     ['board', '공지사항', '/members#memberBoard', s.menu_board],
@@ -130,7 +130,19 @@ function renderHome() {
   const s = settings();
   const posts = rows(state.home.posts);
   const menus = serviceLinks();
-  content.innerHTML = `<section class="member-hero"><p class="member-eyebrow">MEMBER SERVICE</p><h1>${text(s.main_title || '회원분들께 보고드립니다.')}</h1><p>${text(s.subtitle || '회원 이용 안내와 센터의 운영 소식을 전합니다.')}</p></section><nav class="member-menu-grid" aria-label="바로가기">${menus.map(([id, label, href]) => `<a class="member-menu" href="${href}" data-member-route>${icon(id)}<span>${label} <span aria-hidden="true">›</span></span></a>`).join('')}</nav>${s.intro ? notice(s.intro) : ''}${s.menu_board === false ? '' : `<section id="memberBoard">${posts.filter(v => v.pinned).length ? `<section class="member-section"><h2>상단 고정 공지</h2>${posts.filter(v => v.pinned).map(postCard).join('')}</section>` : ''}${rows(state.home.categories).map(cat => `<section class="member-section"><div class="member-section-heading"><h2>${text(cat.name === '조치사항' ? '최근 조치사항' : cat.name)}</h2></div>${posts.filter(v => v.category_id === cat.id && !v.pinned).map(postCard).join('') || empty('등록된 소식이 없습니다.')}</section>`).join('') || empty('게시된 소식이 없습니다. 새로운 센터 소식을 이곳에서 확인해 주세요.')}</section>`}`;
+  const categories = rows(state.home.categories).filter(cat => cat.active !== false && !['조치사항', '최근 조치사항'].includes(cat.name));
+  const priority = name => name === '공지사항' ? 0 : name === '특이사항' ? 1 : 2;
+  categories.sort((a,b) => priority(a.name) - priority(b.name));
+  const board = categories.map(cat => {
+    const items = posts.filter(post => post.category_id === cat.id).sort((a,b) => Number(!!b.pinned) - Number(!!a.pinned));
+    return `<section class="member-section"><div class="member-section-heading"><h2>${text(cat.name)}</h2></div>${items.map(postCard).join('') || empty('등록된 소식이 없습니다.')}</section>`;
+  }).join('');
+  content.innerHTML = `<section class="member-hero"><p class="member-eyebrow">MEMBER SERVICE</p>
+    <h1>${text(s.main_title || '커뮤니티센터 이용을 더 간편하게.')}</h1>
+    <p>${text(s.subtitle || '회원권 빠른 연장부터 스크린골프장 예약 신청, 공지사항 확인까지 한곳에서 이용하세요.')}</p></section>
+    <nav class="member-menu-grid" aria-label="바로가기">${menus.map(([id, label, href]) => `<a class="member-menu" href="${href}" data-member-route>${icon(id)}<span>${label} <span aria-hidden="true">›</span></span></a>`).join('')}</nav>
+    ${s.intro ? notice(s.intro) : ''}
+    ${s.menu_board === false ? '' : `<section id="memberBoard">${board || empty('게시된 소식이 없습니다. 새로운 센터 소식을 이곳에서 확인해 주세요.')}</section>`}`;
 }
 function customFields(form) {
   return rows(form?.fields).map(f => {
@@ -209,7 +221,7 @@ function requireApplicationConsents(data, program) {
   }
 }
 function renderRenew() {
-  content.innerHTML = `${pageHeading('빠른 연장·재등록', '이용하실 프로그램의 신청서를 선택해 주세요.')}<div class="member-application-options">${[['fitness_golf','fitness-golf'],['gx','gx']].map(([program,path]) => { const document = APPLICATION_DOCUMENTS[program]; return `<a class="member-application-option" href="/members/renew/${path}" data-member-route><span class="member-eyebrow">${program === 'gx' ? 'GX PROGRAM' : 'FITNESS & GOLF'}</span><h2>${text(applicationForm(program)?.title || document?.title || (program === 'gx' ? 'GX 프로그램 신청서' : '헬스·골프 이용신청서'))}</h2><p>${text(document?.description || '')}</p><span class="member-application-link">신청서 보기 <span aria-hidden="true">→</span></span></a>`; }).join('')}</div>${renewalFooter}`;
+  content.innerHTML = `${pageHeading('회원권 빠른 재연장', '이용하실 프로그램의 신청서를 선택해 주세요.')}<div class="member-application-options">${[['fitness_golf','fitness-golf'],['gx','gx']].map(([program,path]) => { const document = APPLICATION_DOCUMENTS[program]; return `<a class="member-application-option" href="/members/renew/${path}" data-member-route><span class="member-eyebrow">${program === 'gx' ? 'GX PROGRAM' : 'FITNESS & GOLF'}</span><h2>${text(applicationForm(program)?.title || document?.title || (program === 'gx' ? 'GX 프로그램 신청서' : '헬스·골프 이용신청서'))}</h2><p>${text(document?.description || '')}</p><span class="member-application-link">신청서 보기 <span aria-hidden="true">→</span></span></a>`; }).join('')}</div>${renewalFooter}`;
 }
 function renderApplication(program) {
   const s = settings();
