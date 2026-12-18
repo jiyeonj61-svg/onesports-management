@@ -2,6 +2,8 @@ import { escapeHtml as e } from './common.js';
 
 const rules = '이용 요금은 현장에서 결제해 주세요. 예약 취소는 센터 전화로만 가능합니다.';
 const awaiting = '인포 직원이 확인한 뒤 예약이 확정됩니다.';
+const provisionalNotice = '외부 예약·점검 일정을 대조한 뒤 인포에서 예약을 확정합니다. 일정이 겹치면 이용이 어려울 수 있습니다.';
+const acceptsBookings = day => day.online === true && Boolean(day.privacy?.trim());
 const states = {
   pending: '신청 접수 · 확정 대기', confirmed: '예약 확정', unavailable: '예약 불가',
   cancel_pending: '전화 취소 처리 중', cancelled: '취소 완료',
@@ -48,20 +50,11 @@ function callCenter(phone) {
   </div>`;
 }
 
-export function scheduleHtml(day, players, selected, message, loading = false) {
-  const { dates, date, today, online, closed, slots } = day;
-  // The Sangdo room labels are fixed. A missing facility never supplies a bookable ID.
-  const rooms = online ? day.rooms : ['골프존', '골프존', '카카오'].map((model, index) => {
-    const name = (index + 1) + '번방';
-    return day.rooms.find(r => r.name === name) || { id: '', name, model };
-  });
-  const ready = online && !closed && Boolean(day.privacy?.trim());
-  const room = rooms.find(r => r.id === selected?.roomId);
-  const current = room && slots.find(s => s.start === selected.start && s.available.includes(room.id));
+export function scheduleHtml(day, players, selected, message, loading = false, exactStart = '') {
+  const { dates, date, today, slots } = day;
   const first = dayLabel(dates[0]), last = dayLabel(dates.at(-1));
-  const reason = !online || !day.privacy?.trim() ? '온라인 예약을 준비하고 있습니다. 예약은 센터에 문의해 주세요.'
-    : closed ? '이날은 휴무입니다. 다른 날짜를 선택해 주세요.'
-    : !slots.some(s => s.available.length) ? '이 인원으로 예약 가능한 시간이 없습니다. 다른 날짜를 선택해 주세요.' : '';
+  const ready = acceptsBookings(day) && !day.closed;
+  const flexible = day.flexible === true && ready && slots.some(s => s.available.length);
   return `${header('스크린골프장 예약')}
     <div class="golf-row"><h2>이용일</h2><span>${first} ~ ${last}</span></div>
     <div class="golf-dates" role="group" aria-label="예약 날짜">
@@ -73,11 +66,45 @@ export function scheduleHtml(day, players, selected, message, loading = false) {
     <div class="golf-players" role="group" aria-label="이용 인원">
       ${[1, 2, 3, 4].map(n => `<button data-players="${n}" aria-pressed="${n === players}">${n}명</button>`).join('')}
     </div>
+    ${day.provisional === true && ready ? `<p class="golf-notice">${provisionalNotice}</p>` : ''}
     ${message ? `<p class="golf-notice" role="status">${e(message)} <button data-action="refresh" type="button">다시 조회</button></p>` : ''}
-    <div class="golf-table" aria-busy="${loading}">
+    ${flexible ? `<div class="golf-start">
+      <label for="golfMinute">시작 시간 직접 입력</label>
+      <input id="golfMinute" class="member-inline-input" type="time" step="60" value="${e(exactStart)}"
+        min="${e(slots[0].start)}" max="${e(slots.at(-1).start)}" aria-describedby="golfTimeHint" ${loading ? 'disabled' : ''}>
+      <small id="golfTimeHint">${e(slots[0].start)}~${e(slots.at(-1).start)} · 분 단위 입력 또는 아래 시간표에서 선택</small>
+    </div>` : ''}
+    <div data-golf-times>${timesHtml(day, players, selected, loading, flexible ? exactStart : '')}</div>`;
+}
+
+function timesHtml(day, players, selected, loading, exactStart) {
+  const { date, online, closed, slots } = day;
+  // The Sangdo room labels are fixed. A missing facility never supplies a bookable ID.
+  const rooms = online ? day.rooms : ['골프존', '골프존', '카카오'].map((model, index) => {
+    const name = (index + 1) + '번방';
+    return day.rooms.find(r => r.name === name) || { id: '', name, model };
+  });
+  const ready = acceptsBookings(day) && !closed;
+  const room = rooms.find(r => r.id === selected?.roomId);
+  const current = room && slots.find(s => s.start === selected.start && s.available.includes(room.id));
+  const reason = !acceptsBookings(day) ? '온라인 예약을 준비하고 있습니다. 예약은 센터에 문의해 주세요.'
+    : closed ? '이날은 휴무입니다. 다른 날짜를 선택해 주세요.'
+    : !slots.some(s => s.available.length) ? '이 인원으로 예약 가능한 시간이 없습니다. 다른 날짜를 선택해 주세요.' : '';
+  const exact = exactStart && slots.find(s => s.start === exactStart);
+  const exactHint = !exactStart || loading ? ''
+    : !exact ? '표시된 범위 안에서 시작 시간을 입력해 주세요.'
+    : !exact.available.length ? `${e(exact.start)}에 시작할 수 있는 방이 없습니다.`
+    : current === exact ? '' : `${e(exact.start)} 시작 · 아래 첫 줄에서 방을 선택하세요.`;
+  // Keep the first opening of each room, including after an existing booking, alongside half-hour shortcuts.
+  const rows = day.flexible === true ? slots.filter((s, i) => s !== exact && (
+    s === current || /:(00|30)$/.test(s.start) || s.available.some(id => !slots[i - 1]?.available.includes(id))
+  )) : slots;
+  if (exact) rows.unshift(exact);
+  return `<div class="golf-table" aria-busy="${loading}">
+      <div role="status" class="golf-time-status">${exactHint}</div>
       <div class="golf-grid golf-head"><span>시작</span>${rooms.map(r => `<strong>${e(r.name)}<small>${e(r.model)}</small></strong>`).join('')}</div>
       ${reason ? `<p class="member-empty">${reason}</p>` : ''}
-      ${slots.map(s => `<div class="golf-grid">
+      ${rows.map(s => `<div class="golf-grid${s === exact ? ' golf-exact' : ''}">
         <time>${e(s.start)}</time>${rooms.map(r => {
           const allowed = ready && !loading && s.available.includes(r.id);
           const active = allowed && current === s && room === r;
@@ -103,7 +130,7 @@ function summary(item) {
   </div>`;
 }
 
-function reviewHtml(item, day, draft) {
+export function reviewHtml(item, day, draft) {
   const input = (label, name, extra) => `<label class="member-field">${label}<input name="${name}" required value="${e(draft[name] || '')}" ${extra}></label>`;
   return `${header('신청 내용 확인', '<button aria-label="시간표로 돌아가기" data-action="edit">‹</button>', '')}
     <form class="member-form" data-golf="book" method="post">
@@ -116,12 +143,13 @@ function reviewHtml(item, day, draft) {
         ${input('예약자 이름', 'guest', 'maxlength="50" autocomplete="name"')}
         ${input('연락처', 'phone', 'type="tel" autocomplete="tel" inputmode="tel" maxlength="16"')}
         <div class="golf-privacy">
-          <label class="member-check"><input type="checkbox" name="consent" required>개인정보 수집·이용에 동의합니다.</label>
-          <details><summary>내용 보기</summary><div class="member-pre">${e(day.privacy)}</div></details>
+          <h2>개인정보 수집·이용 안내</h2>
+          <div id="golfPrivacy" class="member-pre">${e(day.privacy)}</div>
+          <label class="member-check"><input type="checkbox" name="consent" required aria-describedby="golfPrivacy">[필수] 개인정보 수집·이용에 동의합니다.</label>
         </div>
         ${instructions(day.deskHours)}
         ${errorBox}
-        <div class="golf-last"><p>${awaiting}</p><button class="member-button member-full" type="submit">예약 신청하기</button></div>
+        <div class="golf-last"><p>${day.provisional === true ? provisionalNotice : awaiting}</p><button class="member-button member-full" type="submit">예약 신청하기</button></div>
       </fieldset>
     </form>`;
 }
@@ -141,12 +169,12 @@ function lookupHtml(day) {
     ${instructions(day.deskHours)}${callCenter(day.phone)}`;
 }
 
-function receiptHtml(item, key, fresh) {
+function receiptHtml(item, key, fresh, provisional) {
   return `${header('내 예약', back, '<button data-action="end">조회 끝내기</button>')}
     <section class="golf-result">
       <h2 aria-live="polite">${states[item.status] || '예약 상태 확인 중'}</h2>
       ${summary(item)}
-      ${item.status === 'pending' ? `<p>${awaiting}</p>` : ''}
+      ${item.status === 'pending' ? `<p>${provisional ? provisionalNotice : awaiting}</p>` : ''}
       ${item.reason ? `<p class="member-pre">${e(item.reason)}</p>` : ''}
     </section>
     ${instructions(item.deskHours)}${callCenter(item.phone)}
@@ -168,7 +196,7 @@ export function bookingData(values) {
   if (!/^\d{1,10}$/.test(building) || !/^\d{1,10}$/.test(unit)) throw new Error('동과 호수를 숫자로 입력해 주세요.');
   if (!guest || guest.length > 50) throw new Error('예약자 이름을 입력해 주세요.');
   if (!/^0\d{9,10}$/.test(phone)) throw new Error('연락처를 10~11자리로 입력해 주세요.');
-  if (!values.consent) throw new Error('개인정보 수집·이용 안내를 확인해 주세요.');
+  if (values.consent !== 'on' && values.consent !== true) throw new Error('개인정보 수집·이용 안내를 확인해 주세요.');
   return { guest, building, unit, phone, consent: true };
 }
 
@@ -194,6 +222,7 @@ ${rules}
 
 export function showGolf(root, initial, lookup, toast, setBusy) {
   let day = initial, date = day.date, players = 1, selected = null;
+  let exactStart = '';
   let stage = lookup ? 'lookup' : 'schedule';
   let draft = {}, key = '', receipt = null, needsSave = false;
   let serial = 0, sending = false, loading = false, timer, previousY = 0;
@@ -205,16 +234,16 @@ export function showGolf(root, initial, lookup, toast, setBusy) {
   function selection() {
     const room = day.rooms.find(r => r.id === selected?.roomId);
     const slot = room && day.slots.find(s => s.start === selected.start && s.available.includes(room.id));
-    if (!slot || !day.online || day.closed || !day.privacy || date !== day.date) return null;
+    if (!slot || !acceptsBookings(day) || day.closed || date !== day.date) return null;
     return { date, roomName: room.name, model: room.model, players, start: slot.start, end: slot.end };
   }
 
   function display() {
     root.classList.toggle('golf-choosing', stage === 'schedule');
-    if (stage === 'schedule') root.innerHTML = scheduleHtml({ ...day, date }, players, selected, message, loading);
+    if (stage === 'schedule') root.innerHTML = scheduleHtml({ ...day, date }, players, selected, message, loading, exactStart);
     if (stage === 'review') root.innerHTML = reviewHtml(selection(), day, draft);
     if (stage === 'lookup') root.innerHTML = lookupHtml(day);
-    if (stage === 'receipt') root.innerHTML = receiptHtml(receipt, key, needsSave);
+    if (stage === 'receipt') root.innerHTML = receiptHtml(receipt, key, needsSave, (receipt.provisional ?? day.provisional) === true);
   }
 
   function start(next) {
@@ -260,6 +289,7 @@ export function showGolf(root, initial, lookup, toast, setBusy) {
         day = updated;
         loading = false;
         message = warning;
+        if (day.flexible !== true || day.date !== date) exactStart = '';
         if (selected && !selection()) {
           selected = null;
           message = '선택하신 시간에는 이용할 수 없습니다. 다른 시간을 선택해 주세요.';
@@ -341,6 +371,13 @@ export function showGolf(root, initial, lookup, toast, setBusy) {
     event.preventDefault();
     if (event.target.matches('[data-golf]')) void submit(event.target);
   });
+  listen(root, 'input', event => {
+    if (event.target.id !== 'golfMinute' || stage !== 'schedule' || loading) return;
+    selected = null;
+    exactStart = event.target.value;
+    // Leave the native time editor in place while the user types or scrolls the picker.
+    root.querySelector('[data-golf-times]').innerHTML = timesHtml(day, players, selected, loading, exactStart);
+  });
   listen(root, 'change', async event => {
     const file = event.target.files?.[0];
     if (!file || stage !== 'lookup') return;
@@ -363,12 +400,16 @@ export function showGolf(root, initial, lookup, toast, setBusy) {
     if (!button || button.disabled || sending) return;
     const data = button.dataset;
     if (data.date || data.players) {
-      if (data.date && data.date !== date) selected = null;
+      if (data.date && data.date !== date) {
+        selected = null;
+        exactStart = '';
+      }
       date = data.date || date;
       players = Number(data.players || players);
       await refresh(true);
     } else if (data.room && !loading) {
       selected = { roomId: data.room, start: data.start };
+      if (data.start !== exactStart) exactStart = '';
       message = '';
       display();
       root.querySelector('[data-room][aria-pressed="true"]')?.focus({ preventScroll: true });

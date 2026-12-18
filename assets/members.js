@@ -1,6 +1,6 @@
 import { service, guestService, encodeGuestPhoto, photoUrl, escapeHtml as e, todayKst } from './member-client.js';
 import { APPLICATION_DOCUMENTS } from './application-documents.js';
-import { getSchedule, showGolf } from './member-golf.js?v=20261218-1';
+import { getSchedule, showGolf } from './member-golf.js?v=20261218-2';
 
 const content = document.getElementById('memberContent');
 let golfView;
